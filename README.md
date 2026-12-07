@@ -22,7 +22,7 @@ The chosen box is then expanded to the exact aspect ratio of the device's screen
 
 ## Rotation
 
-WorkManager schedules wallpaper changes on presets from hourly to weekly or a custom interval. A boot receiver restores the schedule after a restart, and an optional unlock trigger swaps the wallpaper every time the screen is unlocked. Wallpapers can be applied to the home screen, the lock screen or both.
+WorkManager schedules wallpaper changes on presets from every 15 minutes to weekly, or any custom interval. A boot receiver restores the schedule after a restart, and an optional unlock trigger swaps the wallpaper every time the screen is unlocked. Wallpapers can be applied to the home screen, the lock screen or both.
 
 ## Stack
 
