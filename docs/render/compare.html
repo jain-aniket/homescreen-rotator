@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script src="scenes.js"></script><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1500px;height:880px;background:#fef7ff;font-family:"Google Sans","Roboto",-apple-system,sans-serif;color:#1d1b20;padding:40px 60px;display:flex;flex-direction:column;gap:36px}
+.r{display:flex;gap:34px;align-items:flex-end}
+.src{width:560px}.src .img{width:560px;height:350px;border-radius:16px;overflow:hidden}
+.k{font-size:13px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#49454f;margin-bottom:10px}
+.ph{width:162px;height:360px;border-radius:22px;border:6px solid #1d1b20;overflow:hidden;position:relative}
+.lbl{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;margin-top:10px}
+.x{color:#b3261e}.ok{color:#146c2e}
+.arrow{font-size:28px;color:#79747e;margin-bottom:170px}
+.col{display:flex;flex-direction:column;align-items:center}
+</style></head><body></body>
+<script>
+function row(name, title, subjectX){
+  const s = SCENES[name](); const center = cropAround(W/2), auto = cropAround(subjectX);
+  const box = (c,col,dash) => `<rect x="${c[0]}" y="4" width="${c[2]}" height="${H-8}" fill="none" stroke="${col}" stroke-width="10" ${dash?'stroke-dasharray="40 24"':''}/>`;
+  return `<div class="r"><div class="src"><div class="k">${title}</div><div class="img"><svg viewBox="0 0 ${W} ${H}" width="560" height="350">${s.svg}${box(center,"#ffffff",true)}${box(auto,"#6750a4",false)}</svg></div></div>
+  <div class="arrow">&rarr;</div>
+  <div class="col"><div class="ph">${sceneSvg(name, center.join(" "))}</div><div class="lbl"><span class="x">&#10005;</span>Center crop</div></div>
+  <div class="col"><div class="ph">${sceneSvg(name, auto.join(" "))}</div><div class="lbl"><span class="ok">&#10003;</span>Pose-aware crop</div></div></div>`;
+}
+document.body.innerHTML = row("hiker","Subject off to the right",1180) + row("beach","Subject off to the left",420);
+</script></html>

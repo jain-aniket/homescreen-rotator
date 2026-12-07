@@ -1,178 +1,31 @@
-# 📱 Wallpaper Rotator
+# Wallpaper Rotator
 
-<p align="center">
-  <b>A smart, privacy-first Android wallpaper rotator with intelligent on-device auto-cropping.</b>
-</p>
+An Android app that rotates your wallpaper through your own photos and crops each one intelligently. Instead of blindly center-cropping a wide photo onto a tall phone screen, it runs on-device pose detection to find the person in the shot and frames them properly.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android" />
-  <img src="https://img.shields.io/badge/Kotlin-1.9.22-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
-  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
-  <img src="https://img.shields.io/badge/Design-Material%203%20Dynamic-black?style=flat-square" alt="Material 3" />
-  <img src="https://img.shields.io/badge/ML-Google%20ML%20Kit-FF6F00?style=flat-square&logo=google&logoColor=white" alt="ML Kit" />
-  <img src="https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0)-informational?style=flat-square" alt="Min SDK" />
-</p>
+![App screens](docs/screens.png)
 
----
+## The problem
 
-## ✨ Overview
+Most photos are shot in landscape or 4:3, and phone screens are around 20:9. A center crop keeps only the middle slice of the image, so anyone standing off to the side gets cut in half or disappears entirely.
 
-Most wallpaper rotators simply take arbitrary images and blindly center-crop or stretch them to fit your screen—often cutting off people's heads, faces, or important details.
+![Center crop vs pose-aware crop](docs/autocrop.png)
 
-**Wallpaper Rotator** solves this with **on-device computer vision**. Using Google ML Kit Pose Detection, the app understands what’s inside each photo—identifying whether it’s a portrait, full-body shot, or landscape—and dynamically computes an aesthetically optimal crop tailored to your device's exact screen aspect ratio.
+## How auto-crop works
 
-All processing happens **100% on your device**. No photos or data ever leave your phone.
+Each imported photo goes through Google ML Kit's pose detector, entirely on the device. The crop engine then sorts the photo into one of three cases:
 
----
+- **Face.** The nose and both eyes are visible but the legs aren't, so the crop centers on the head and shoulders.
+- **Full body.** Knees or ankles are in frame well below the face, so the crop fits the whole figure from head to feet.
+- **Landscape.** No person is found, so the photo falls back to a balanced center crop.
 
-## 🚀 Key Features
+The chosen box is then expanded to the exact aspect ratio of the device's screen and clamped to the image bounds. Every crop can be adjusted by hand in the crop editor.
 
-<table>
-  <tr>
-    <td width="50%">
-      <h3>🧠 Intelligent Auto-Crop</h3>
-      <ul>
-        <li><b>On-device Pose Detection</b> powered by Google ML Kit.</li>
-        <li>Distinguishes between <b>close-up faces</b>, <b>full body postures</b>, and <b>landscapes</b>.</li>
-        <li>Calculates optimal framing around subjects without awkward limb or head cutoffs.</li>
-        <li>Auto-adapts to any device's screen aspect ratio (e.g. 20:9, 19.5:9, 16:9).</li>
-      </ul>
-    </td>
-    <td width="50%">
-      <h3>✂️ Interactive Crop Studio</h3>
-      <ul>
-        <li>Full-screen crop inspector with live ratio constraints.</li>
-        <li>Smooth drag-to-reposition framing box.</li>
-        <li>Manual override support for any photo at any time.</li>
-        <li>Instantly test-apply any wallpaper directly to home and lock screens.</li>
-      </ul>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <h3>🔄 Flexible Rotation Engine</h3>
-      <ul>
-        <li><b>Scheduled Background Rotation</b>: Reliable battery-friendly rotation via Android <code>WorkManager</code>.</li>
-        <li><b>Rotate on Screen Unlock</b>: Wake your phone to a fresh photo every time.</li>
-        <li><b>Rotate on Device Boot</b>: Seamlessly resumes after restart.</li>
-        <li><b>One-Tap Force Rotate</b>: Trigger the next wallpaper on demand.</li>
-      </ul>
-    </td>
-    <td width="50%">
-      <h3>🖼️ Streamlined Library & UI</h3>
-      <ul>
-        <li><b>High-Performance Gallery</b>: Custom-generated crop thumbnail cache for instant, 60fps scrolling.</li>
-        <li><b>Rotation Queue Controls</b>: Toggle photos in/out of rotation with one tap.</li>
-        <li><b>Duplicate Detection</b>: Prevents re-importing identical images.</li>
-        <li><b>Material You Dynamic Theming</b>: Adapts color accents from your current wallpaper (Android 12+).</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+## Rotation
 
----
+WorkManager schedules wallpaper changes on presets from hourly to weekly or a custom interval. A boot receiver restores the schedule after a restart, and an optional unlock trigger swaps the wallpaper every time the screen is unlocked. Wallpapers can be applied to the home screen, the lock screen or both.
 
-## 🛠️ How It Works
+## Stack
 
-```
-   Import Photos
-         │
-         ▼
- ┌───────────────┐      No Pose
- │ ML Kit Pose   │ ─────────────────►  Landscape Center Crop
- │ Detection     │
- └───────┬───────┘
-         │ Pose Detected
-         ▼
- ┌───────────────┐   Lower limbs visible & vertical span > 25%
- │ Subject Type  │ ──────────────────────────────────────────► Full-Body Framing
- │ Analysis      │
- └───────┬───────┘
-         │ Face only
-         ▼
-   Face & Shoulders Crop
-         │
-         ▼
- ┌────────────────────────────────────────┐
- │ Fit & Clamp to Device Aspect Ratio     │
- └───────────────────┬────────────────────┘
-                     ▼
- ┌────────────────────────────────────────┐
- │ WorkManager Periodic Rotation Queue    │
- └────────────────────────────────────────┘
-```
+Kotlin, Jetpack Compose, Material 3 with dynamic color, ML Kit Pose Detection, Room, DataStore, WorkManager, Coil, Navigation Compose
 
-1. **Detection**: Upon import, photos run through `CropEngine` which checks for key landmarks (nose, eyes, shoulders, hips, knees, ankles).
-2. **Subject Classification**:
-   - **Face / Portrait**: Bounds around head and shoulders with upper breathing room.
-   - **Full Body**: Includes full vertical posture down to feet with proportional padding.
-   - **Landscape / Scenic**: Falls back to balanced center framing if no human subject is present.
-3. **Aspect Fitting**: The bounding box expands or constrains to match the phone's native wallpaper aspect ratio without stretching pixel data.
-4. **Rotation & Application**: `WallpaperRotationWorker` pulls from a circular Room database queue and safely sets the cropped bitmap via Android's `WallpaperManager`.
-
----
-
-## 🏗️ Architecture & Tech Stack
-
-This project follows modern Android architecture best practices with unidirectional data flow (UDF) and clean separation of concerns:
-
-- **UI Framework**: [Jetpack Compose](https://developer.android.com/jetpack/compose) with [Material 3](https://m3.material.io/)
-- **Image Pipeline**: [Coil](https://coil-kt.github.io/coil/) with custom bitmap crop transformations
-- **Machine Learning**: [Google ML Kit Pose Detection](https://developers.google.com/ml-kit/vision/pose-detection) (`18.0.0-beta4`)
-- **Local Persistence**: [Room](https://developer.android.com/training/data-storage/room) (SQLite) + [DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)
-- **Background Tasks**: [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
-- **State & Concurrency**: Kotlin Coroutines & `StateFlow`
-
-```
-app/src/main/java/com/wallpaper/rotator/
-├── data/           # Room entities, DAOs, and repository layer
-├── ml/             # Pose detector wrapper & auto-crop geometry engine
-├── service/        # WorkManager worker & BroadcastReceivers (boot / screen unlock)
-├── ui/
-│   ├── crop/       # Interactive crop canvas & manual adjustment
-│   ├── import/     # Photo picker & batch processing
-│   ├── library/    # High-performance grid gallery & selection actions
-│   ├── settings/   # Custom interval configuration & rotation preferences
-│   └── theme/      # Material 3 dynamic color scheme tokens
-└── util/           # Display metrics, thumbnail generation, wallpaper applier
-```
-
----
-
-## 📥 Getting Started
-
-### Prerequisites
-- Android Studio Hedgehog (2023.1.1) or newer
-- JDK 17
-- Android SDK with API 34 (compileSdk)
-- Test device or emulator running Android 8.0+ (API 26+)
-
-### Build & Run
-
-```bash
-# Clone the repository
-git clone https://github.com/jain-aniket/homescreen-rotator.git
-cd homescreen-rotator
-
-# Ensure local.properties points to your Android SDK:
-echo "sdk.dir=$ANDROID_HOME" > local.properties
-
-# Build the debug APK
-./gradlew assembleDebug
-```
-
-The compiled APK will be located at:
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
-
----
-
-## 🔒 Privacy & Permissions
-
-This app requires only standard permissions necessary for its core utility:
-* `SET_WALLPAPER`: To apply chosen images to the lock and home screen.
-* `RECEIVE_BOOT_COMPLETED`: To re-register background rotation after rebooting.
-* `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE`: To let you pick photos from your gallery.
-
-**Zero analytics. Zero network calls. Zero third-party trackers.**
+> Screens are design renders that use illustrated stand-in photos, so no personal photos appear here. Sources are in `docs/render/`.

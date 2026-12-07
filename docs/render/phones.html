@@ -1,0 +1,79 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script src="scenes.js"></script><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1500px;height:1000px;background:linear-gradient(150deg,#efe9f7,#dcd3ee);display:flex;align-items:center;justify-content:center;gap:60px;font-family:"Google Sans","Roboto",-apple-system,sans-serif;color:#1d1b20}
+.ph{width:380px;height:820px;border-radius:44px;background:#1d1b20;padding:10px;box-shadow:0 30px 70px rgba(60,40,100,.28)}
+.sc{width:100%;height:100%;border-radius:35px;background:#fef7ff;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.sb{height:36px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:500}
+.cam{position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#000}
+.bar{padding:14px 20px 10px;display:flex;justify-content:space-between;align-items:center}
+.bar h2{font-size:24px;font-weight:500}
+.ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#49454f;font-size:20px}
+.chips{display:flex;gap:8px;padding:2px 16px 12px}
+.chip{border:1px solid #79747e;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500;color:#49454f}
+.chip.on{background:#e8def8;border-color:#e8def8;color:#1d192b}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px}
+.tile{aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative}
+.tag{position:absolute;left:6px;bottom:6px;background:rgba(29,27,32,.7);color:#fff;font-size:10.5px;padding:3px 7px;border-radius:6px}
+.cur{outline:3px solid #6750a4;outline-offset:-3px}
+.fab{position:absolute;right:18px;bottom:96px;background:#eaddff;color:#21005d;border-radius:16px;padding:16px 20px;font-weight:500;font-size:15px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.crop{position:relative;margin:4px 0 0;height:440px;background:#000}
+.crop svg{display:block}
+.legend{display:flex;gap:10px;padding:16px 20px 8px;align-items:center}
+.det{background:#e8def8;color:#1d192b;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500}
+.hint{font-size:13px;color:#49454f;padding:4px 20px 14px;line-height:1.5}
+.btns{display:flex;gap:10px;padding:8px 20px}
+.b{flex:1;text-align:center;border-radius:99px;padding:13px;font-weight:500;font-size:14.5px}
+.b1{border:1px solid #79747e;color:#6750a4}.b2{background:#6750a4;color:#fff}
+.sec{font-size:13px;font-weight:500;color:#6750a4;padding:14px 22px 8px}
+.card{background:#f3edf7;border-radius:18px;margin:0 14px;padding:4px 0}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 18px}
+.row .t{font-size:15.5px}.row .s{font-size:12.5px;color:#49454f;margin-top:2px}
+.sw{width:50px;height:30px;border-radius:99px;background:#6750a4;position:relative}.sw::after{content:"";position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff}
+.sw.off{background:#e6e0e9;border:2px solid #79747e}.sw.off::after{left:4px;right:auto;top:3px;width:16px;height:16px;background:#79747e}
+.pre{display:flex;flex-wrap:wrap;gap:8px;padding:6px 18px 14px}
+.nav{margin-top:auto;height:76px;background:#f3edf7;display:flex;justify-content:space-around;align-items:center;font-size:12px;color:#49454f;font-weight:500}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav i{display:block;width:56px;height:28px;border-radius:99px;font-style:normal;text-align:center;line-height:28px;font-size:15px}
+.nav .on i{background:#e8def8}
+</style></head><body>
+<div class="ph"><div class="sc" id="lib"></div></div>
+<div class="ph"><div class="sc" id="crop"></div></div>
+<div class="ph"><div class="sc" id="set"></div></div>
+<script>
+const sb = `<div class="cam"></div><div class="sb"><span>9:41</span><span>&#9662; &#9646;</span></div>`;
+const nav = (k) => `<div class="nav">${[["&#9638;","Library"],["&#8853;","Import"],["&#9881;","Settings"]].map(([i,l],n)=>`<div class="${n===k?"on":""}"><i>${i}</i>${l}</div>`).join("")}</div>`;
+const tiles = [
+  ["hiker", cropAround(1180), "Full body", true], ["sunset", cropAround(800), "Landscape"], ["city", cropAround(1100), "Landscape"],
+  ["beach", cropAround(420), "Full body"], ["forest", cropAround(700), "Landscape"], ["dunes", cropAround(500), "Landscape"],
+  ["alps", cropAround(820), "Landscape"], ["hiker", cropAround(1180,300).map((v,i)=>i===1?225:v), "Face"], ["sunset", cropAround(300), "Landscape"]];
+document.getElementById("lib").innerHTML = sb + `<div class="bar"><h2>Wallpapers</h2><div class="ic">&#8942;</div></div>
+  <div class="chips"><span class="chip on">All 24</span><span class="chip">People</span><span class="chip">Places</span></div>
+  <div class="grid">${tiles.map(([n,c,t,cur])=>`<div class="tile ${cur?"cur":""}">${sceneSvg(n, c.join(" "))}<span class="tag">${t}</span></div>`).join("")}</div>
+  <div class="fab">&#8635;&nbsp; Rotate Now</div>` + nav(0);
+
+// Crop editor: hiker photo letterboxed, crop box from crop engine, keypoints
+const s = SCENES.hiker(); const kp = s.kp; const cb = cropAround(1180);
+const dots = Object.values(kp).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#6750a4" stroke-width="5"/>`).join("");
+const bones = [["lSh","rSh"],["lSh","lEl"],["lEl","lWr"],["rSh","rEl"],["rEl","rWr"],["lSh","lHip"],["rSh","rHip"],["lHip","rHip"],["lHip","lKn"],["lKn","lAn"],["rHip","rKn"],["rKn","rAn"]]
+  .map(([a,b])=>`<line x1="${kp[a][0]}" y1="${kp[a][1]}" x2="${kp[b][0]}" y2="${kp[b][1]}" stroke="#d0bcff" stroke-width="5"/>`).join("");
+const mask = `<path d="M0 0H${W}V${H}H0Z M${cb[0]} 0V${H}H${cb[0]+cb[2]}V0Z" fill="rgba(0,0,0,.62)" fill-rule="evenodd"/>
+  <rect x="${cb[0]}" y="3" width="${cb[2]}" height="${H-6}" fill="none" stroke="#fff" stroke-width="6"/>
+  ${[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>`<path d="M${cb[0]+a*cb[2]+(a?-60:60)} ${b?H-8:8} H${cb[0]+a*cb[2]+(a?-8:8)} V${b?H-60:60}" stroke="#fff" stroke-width="16" fill="none"/>`).join("")}`;
+document.getElementById("crop").innerHTML = sb + `<div class="bar"><div class="ic">&#8592;</div><h2 style="font-size:20px">Crop</h2><div class="ic">&#8634;</div></div>
+  <div class="crop" style="display:flex;align-items:center"><svg viewBox="0 0 ${W} ${H}" width="360" height="225">${s.svg}${bones}${dots}${mask}</svg></div>
+  <div class="legend"><span class="det">&#10003; Full body detected</span><span style="font-size:13px;color:#49454f">ML Kit pose</span></div>
+  <div class="hint">Head to ankles framed at your screen's 20:9 ratio. Drag the box to adjust.</div>
+  <div class="chips" style="padding:4px 20px 8px"><span class="chip on">&#10003; Auto Crop</span><span class="chip">Manual Crop</span></div>
+  <div class="sec" style="padding:10px 20px 8px">Apply to</div>
+  <div style="display:flex;margin:0 20px 14px;border:1px solid #79747e;border-radius:99px;overflow:hidden;font-size:13.5px;font-weight:500;text-align:center">
+   <div style="flex:1;padding:10px;border-right:1px solid #79747e">Home</div><div style="flex:1;padding:10px;border-right:1px solid #79747e">Lock</div><div style="flex:1;padding:10px;background:#e8def8">&#10003; Both</div></div>
+  <div class="btns"><div class="b b1">Cancel</div><div class="b b2">Save &amp; apply</div></div>`;
+document.querySelector("#crop .crop").style.height="330px";
+
+document.getElementById("set").innerHTML = sb + `<div class="bar"><h2>Settings</h2></div>
+  <div class="sec">Rotation Schedule</div><div class="card"><div class="row"><div><div class="t">Every 6 hours</div><div class="s">Next change at 3:00 PM</div></div></div>
+  <div class="pre"><span class="chip">1 hour</span><span class="chip on">6 hours</span><span class="chip">Daily</span><span class="chip">Weekly</span><span class="chip">Custom</span></div></div>
+  <div class="sec">Triggers</div><div class="card"><div class="row"><div><div class="t">On unlock</div><div class="s">New wallpaper each time you unlock</div></div><div class="sw off"></div></div>
+  <div class="row"><div><div class="t">Resume after reboot</div><div class="s">Reschedules rotation on boot</div></div><div class="sw"></div></div></div>
+  <div class="sec">Device Display</div><div class="card"><div class="row"><div><div class="t">1080 &times; 2400</div><div class="s">Crops computed for a 20:9 screen</div></div></div></div>` + nav(2);
+</script></body></html>
